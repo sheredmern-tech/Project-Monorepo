@@ -13,6 +13,7 @@ import {
   UserCog,
   BarChart3,
   Settings,
+  Inbox,
 } from "lucide-react";
 import { Resource, canAccessResource, canPerformActionsOnResource } from "./permissions";
 
@@ -56,6 +57,12 @@ const ALL_NAVIGATION: NavItem[] = [
     title: "Dokumen",
     href: "/dashboard/dokumen",
     icon: FileText,
+    requiredResource: Resource.DOKUMEN
+  },
+  {
+    title: "Kotak Masuk",
+    href: "/dokumen/inbox",
+    icon: Inbox,
     requiredResource: Resource.DOKUMEN
   },
   {
