@@ -39,6 +39,10 @@ export const ROUTES = {
   DOKUMEN_DETAIL: (id: string) => `/dashboard/dokumen/${id}`,
   DOKUMEN_EDIT: (id: string) => `/dashboard/dokumen/${id}/edit`,
 
+  // Inbox
+  INBOX: "/dashboard/inbox",
+  INBOX_DETAIL: (id: string) => `/dashboard/inbox/${id}`,
+
   // Sidang
   SIDANG: "/dashboard/sidang",
   SIDANG_NEW: "/dashboard/sidang/baru",

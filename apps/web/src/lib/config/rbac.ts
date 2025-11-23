@@ -8,6 +8,7 @@ import {
   Briefcase,
   CheckSquare,
   FileText,
+  Inbox,
   Calendar,
   AlertTriangle,
   UserCog,
@@ -57,6 +58,12 @@ const ALL_NAVIGATION: NavItem[] = [
     href: "/dashboard/dokumen",
     icon: FileText,
     requiredResource: Resource.DOKUMEN
+  },
+  {
+    title: "Inbox",
+    href: "/dashboard/inbox",
+    icon: Inbox,
+    requiredResource: Resource.INBOX
   },
   {
     title: "Sidang",
@@ -176,6 +183,7 @@ export function getRouteResource(pathname: string): Resource | null {
   if (pathname.includes('/perkara')) return Resource.PERKARA;
   if (pathname.includes('/tugas')) return Resource.TUGAS;
   if (pathname.includes('/dokumen')) return Resource.DOKUMEN;
+  if (pathname.includes('/inbox')) return Resource.INBOX;
   if (pathname.includes('/sidang')) return Resource.SIDANG;
   if (pathname.includes('/konflik')) return Resource.KONFLIK;
   if (pathname.includes('/tim')) return Resource.USERS; // ✅ /dashboard/tim is user management, requires USERS permissions

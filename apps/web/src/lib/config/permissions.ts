@@ -20,6 +20,7 @@ export enum Resource {
   LAPORAN = "laporan",
   PENGATURAN = "pengaturan",
   USERS = "users",
+  INBOX = "inbox",
 }
 
 export enum Action {
@@ -33,6 +34,8 @@ export enum Action {
   DOWNLOAD = "download",
   UPLOAD = "upload",
   MANAGE = "manage", // Full CRUD + special actions
+  APPROVE = "approve", // For inbox approve/reject
+  ARCHIVE = "archive", // For inbox archive
 }
 
 export type Permission = `${Resource}:${Action}`;
@@ -100,6 +103,12 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     // Users - LIMITED compared to ADMIN
     "users:read", // Can view users only
     // No create/update/delete/import - ADMIN only
+    // Inbox
+    "inbox:read",
+    "inbox:update",
+    "inbox:approve",
+    "inbox:archive",
+    "inbox:manage",
   ],
 
   // PARTNER: Senior partner - Full case/client access + financial visibility
@@ -159,6 +168,12 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "pengaturan:update",
     "pengaturan:manage",
     // Users - ADMIN ONLY (no user management permissions for PARTNER)
+    // Inbox
+    "inbox:read",
+    "inbox:update",
+    "inbox:approve",
+    "inbox:archive",
+    "inbox:manage",
   ],
 
   // ADVOKAT (Lawyer): Can manage cases, clients, and documents
@@ -209,6 +224,11 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     // This is sensitive business intelligence reserved for management (ADMIN/PARTNER)
     // Pengaturan
     "pengaturan:read",
+    // Inbox
+    "inbox:read",
+    "inbox:update",
+    "inbox:approve",
+    "inbox:archive",
   ],
 
   // PARALEGAL: Can do data entry and support tasks
@@ -251,6 +271,11 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "laporan:read",
     // Pengaturan
     "pengaturan:read",
+    // Inbox
+    "inbox:read",
+    "inbox:update",
+    "inbox:approve",
+    "inbox:archive",
   ],
 
   // STAFF: READ ONLY + Document upload/catatan only
@@ -284,6 +309,10 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "laporan:read",
     // Pengaturan
     "pengaturan:read",
+    // Inbox
+    "inbox:read",
+    "inbox:archive", // Can archive but NOT approve
+    // No approve permission for STAFF
   ],
 
   // KLIEN: No access to web admin (internal system only)
@@ -581,4 +610,16 @@ export const PermissionChecks = {
     canPerformAction(role, Resource.USERS, Action.DELETE),
   canImportUsers: (role: UserRole | undefined) =>
     canPerformAction(role, Resource.USERS, Action.IMPORT),
+
+  // Inbox permissions
+  canReadInbox: (role: UserRole | undefined) =>
+    canPerformAction(role, Resource.INBOX, Action.READ),
+  canUpdateInbox: (role: UserRole | undefined) =>
+    canPerformAction(role, Resource.INBOX, Action.UPDATE),
+  canApproveInbox: (role: UserRole | undefined) =>
+    canPerformAction(role, Resource.INBOX, Action.APPROVE),
+  canArchiveInbox: (role: UserRole | undefined) =>
+    canPerformAction(role, Resource.INBOX, Action.ARCHIVE),
+  canManageInbox: (role: UserRole | undefined) =>
+    canPerformAction(role, Resource.INBOX, Action.MANAGE),
 };

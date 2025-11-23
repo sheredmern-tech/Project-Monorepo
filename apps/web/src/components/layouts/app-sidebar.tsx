@@ -57,7 +57,7 @@ export function AppSidebar() {
 
   // Group navigation items
   const platformItems = navigationItems.filter(
-    (item) => ['Dashboard', 'Klien', 'Perkara', 'Tugas', 'Dokumen', 'Sidang'].includes(item.title)
+    (item) => ['Dashboard', 'Klien', 'Perkara', 'Tugas', 'Dokumen', 'Inbox', 'Sidang'].includes(item.title)
   );
 
   const managementItems = navigationItems.filter(
