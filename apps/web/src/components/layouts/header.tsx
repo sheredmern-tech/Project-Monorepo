@@ -13,6 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { LanguageSwitcher } from "@/components/shared/language-switcher";
+import { InboxButton } from "@/components/inbox/InboxButton";
 
 export function Header() {
   const pathname = usePathname();
@@ -39,6 +40,8 @@ export function Header() {
       // Handle special cases
       if (segment === "dashboard") {
         label = "Dashboard";
+      } else if (segment === "inbox") {
+        label = "Inbox";
       } else if (segment === "klien") {
         label = "Klien";
       } else if (segment === "perkara") {
@@ -173,6 +176,7 @@ export function Header() {
           <Search className="h-5 w-5" />
         </Button>
 
+        <InboxButton />
         <LanguageSwitcher />
         <ThemeToggle />
       </div>
