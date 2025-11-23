@@ -2,7 +2,7 @@
 // FILE: types/entities/dokumen.ts
 // ============================================================================
 
-import { KategoriDokumen } from "../enums";
+import { KategoriDokumen, WorkflowStatus } from "../enums";
 import { KlienBasic } from "./klien";
 import { UserBasic } from "./user";
 
@@ -39,4 +39,13 @@ export interface DokumenWithRelations extends DokumenEntity {
     klien: KlienBasic | null;
   };
   pengunggah: UserBasic | null;
+  status?: {
+    current_status: WorkflowStatus;
+    submitted_at: string | null;
+    reviewed_at: string | null;
+    approved_at: string | null;
+    rejected_at: string | null;
+    rejection_reason: string | null;
+    notes: string | null;
+  };
 }

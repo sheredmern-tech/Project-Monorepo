@@ -138,6 +138,17 @@ export class DokumenService {
             avatar_url: true,
           },
         },
+        status: {
+          select: {
+            current_status: true,
+            submitted_at: true,
+            reviewed_at: true,
+            approved_at: true,
+            rejected_at: true,
+            rejection_reason: true,
+            notes: true,
+          },
+        },
         folder: {
           select: {
             id: true,
@@ -415,6 +426,17 @@ export class DokumenService {
               avatar_url: true,
             },
           },
+          status: {
+            select: {
+              current_status: true,
+              submitted_at: true,
+              reviewed_at: true,
+              approved_at: true,
+              rejected_at: true,
+              rejection_reason: true,
+              notes: true,
+            },
+          },
           folder: {
             select: {
               id: true,
@@ -551,6 +573,17 @@ export class DokumenService {
             nama_lengkap: true,
             role: true,
             avatar_url: true,
+          },
+        },
+        status: {
+          select: {
+            current_status: true,
+            submitted_at: true,
+            reviewed_at: true,
+            approved_at: true,
+            rejected_at: true,
+            rejection_reason: true,
+            notes: true,
           },
         },
         folder: {

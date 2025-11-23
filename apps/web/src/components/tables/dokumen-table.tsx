@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, Eye, Edit, Trash2, Download, AlertCircle, FolderInput, Copy } from "lucide-react";
+import { MoreHorizontal, Eye, Edit, Trash2, Download, AlertCircle, FolderInput, Copy, Send, CheckCircle2, XCircle, Archive } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -32,9 +32,12 @@ import { ConfirmDialog } from "@/components/modals/confirm-dialog";
 import { DokumenPreview } from "@/components/shared/dokumen-preview";
 import { TablePagination } from "@/components/tables/table-pagination";
 import { MoveFolderModal } from "@/components/dokumen/MoveFolderModal";
+import { StatusBadge, WorkflowActions } from "@/components/dokumen";
 import { DokumenWithRelations } from "@/types";
+import { WorkflowStatus } from "@/types/enums";
 import { useDokumen } from "@/lib/hooks/use-dokumen";
 import { usePermission } from "@/lib/hooks/use-permission";
+import { useAuthStore } from "@/lib/stores/auth.store";
 import { formatDate, formatFileSize } from "@/lib/utils/format";
 import { getFileIcon, getFileExtension } from "@/lib/utils/file";
 import { handleApiError } from "@/lib/utils/error-handler";
@@ -73,8 +76,9 @@ export function DokumenTable({
   const [previewDokumen, setPreviewDokumen] = useState<DokumenWithRelations | null>(null);
   const [moveOperation, setMoveOperation] = useState<{ dokumen: DokumenWithRelations; mode: 'move' | 'copy' } | null>(null);
 
-  // 🔒 RBAC: Get user permissions
+  // 🔒 RBAC: Get user permissions and info
   const permissions = usePermission();
+  const { user } = useAuthStore();
 
   // ✅ Enhanced delete with error handling
   const handleDelete = async () => {
@@ -165,6 +169,7 @@ export function DokumenTable({
               <TableHead>Nama Dokumen</TableHead>
               <TableHead>Perkara</TableHead>
               <TableHead>Folder</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>Kategori</TableHead>
               <TableHead>Ukuran</TableHead>
               <TableHead>Diunggah</TableHead>
@@ -241,6 +246,13 @@ export function DokumenTable({
                       </div>
                     ) : (
                       <span className="text-xs text-muted-foreground">Root</span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    {dokumen.status ? (
+                      <StatusBadge status={dokumen.status.current_status} />
+                    ) : (
+                      <StatusBadge status={WorkflowStatus.DRAFT} />
                     )}
                   </TableCell>
                   <TableCell>
@@ -321,6 +333,19 @@ export function DokumenTable({
                               </DropdownMenuItem>
                             </>
                           )}
+
+                          {/* ✨ Workflow Actions - NO RBAC (All users can manage KK/KTP workflow) */}
+                          <DropdownMenuSeparator />
+                          <DropdownMenuLabel>Workflow</DropdownMenuLabel>
+                          <div className="px-2 py-1.5">
+                            <WorkflowActions
+                              dokumenId={dokumen.id}
+                              currentStatus={dokumen.status?.current_status || WorkflowStatus.DRAFT}
+                              userRole={user?.role as any}
+                              onSuccess={fetchDokumen}
+                              variant="compact"
+                            />
+                          </div>
 
                           {/* 🔒 Delete - requires dokumen:delete permission */}
                           {permissions.dokumen.delete && (
