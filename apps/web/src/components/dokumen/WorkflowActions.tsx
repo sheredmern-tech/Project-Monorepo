@@ -45,24 +45,13 @@ export function WorkflowActions({
   const [reason, setReason] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Determine available actions based on status and role
-  const canSubmit =
-    currentStatus === WorkflowStatus.DRAFT &&
-    [UserRole.ADVOKAT, UserRole.PARALEGAL, UserRole.STAFF].includes(userRole);
-
-  const canReview =
-    currentStatus === WorkflowStatus.SUBMITTED &&
-    [UserRole.ADMIN, UserRole.PARTNER].includes(userRole);
-
-  const canApprove =
-    currentStatus === WorkflowStatus.IN_REVIEW &&
-    [UserRole.ADMIN, UserRole.PARTNER].includes(userRole);
-
-  const canReject =
-    currentStatus === WorkflowStatus.IN_REVIEW &&
-    [UserRole.ADMIN, UserRole.PARTNER].includes(userRole);
-
-  const canArchive = [UserRole.ADMIN, UserRole.PARTNER].includes(userRole);
+  // NO RBAC - All roles can perform all actions (KK/KTP are not confidential)
+  // Actions only restricted by current workflow status
+  const canSubmit = currentStatus === WorkflowStatus.DRAFT;
+  const canReview = currentStatus === WorkflowStatus.SUBMITTED;
+  const canApprove = currentStatus === WorkflowStatus.IN_REVIEW;
+  const canReject = currentStatus === WorkflowStatus.IN_REVIEW;
+  const canArchive = true; // Any status can be archived
 
   const handleSubmit = async () => {
     try {

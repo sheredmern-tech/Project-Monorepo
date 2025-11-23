@@ -44,13 +44,7 @@ export class DokumenStatusService {
     userRole: UserRole,
     dto: SubmitDokumenDto,
   ) {
-    // Check permission
-    const allowedRoles: UserRole[] = [UserRole.advokat, UserRole.staff, UserRole.paralegal];
-    if (!allowedRoles.includes(userRole)) {
-      throw new ForbiddenException(
-        'Only advokat, paralegal, or staff can submit documents',
-      );
-    }
+    // NO RBAC - All roles can submit (KK/KTP are not confidential)
 
     // Get document
     const dokumen = await this.prisma.dokumenHukum.findUnique({
@@ -159,11 +153,7 @@ export class DokumenStatusService {
     userRole: UserRole,
     dto: ReviewDokumenDto,
   ) {
-    // Check permission
-    const allowedRoles: UserRole[] = [UserRole.admin, UserRole.partner];
-    if (!allowedRoles.includes(userRole)) {
-      throw new ForbiddenException('Only admin or partner can review documents');
-    }
+    // NO RBAC - All roles can review (KK/KTP are not confidential)
 
     const dokumen = await this.prisma.dokumenHukum.findUnique({
       where: { id: dokumenId },
@@ -234,10 +224,7 @@ export class DokumenStatusService {
     userRole: UserRole,
     dto: ApproveDokumenDto,
   ) {
-    const allowedRoles: UserRole[] = [UserRole.admin, UserRole.partner];
-    if (!allowedRoles.includes(userRole)) {
-      throw new ForbiddenException('Only admin or partner can approve documents');
-    }
+    // NO RBAC - All roles can approve (KK/KTP are not confidential)
 
     const dokumen = await this.prisma.dokumenHukum.findUnique({
       where: { id: dokumenId },
@@ -333,10 +320,7 @@ export class DokumenStatusService {
     userRole: UserRole,
     dto: RejectDokumenDto,
   ) {
-    const allowedRoles: UserRole[] = [UserRole.admin, UserRole.partner];
-    if (!allowedRoles.includes(userRole)) {
-      throw new ForbiddenException('Only admin or partner can reject documents');
-    }
+    // NO RBAC - All roles can reject (KK/KTP are not confidential)
 
     const dokumen = await this.prisma.dokumenHukum.findUnique({
       where: { id: dokumenId },
@@ -436,10 +420,7 @@ export class DokumenStatusService {
     userRole: UserRole,
     dto: ArchiveDokumenDto,
   ) {
-    const allowedRoles: UserRole[] = [UserRole.admin, UserRole.partner];
-    if (!allowedRoles.includes(userRole)) {
-      throw new ForbiddenException('Only admin or partner can archive documents');
-    }
+    // NO RBAC - All roles can archive (KK/KTP are not confidential)
 
     const dokumen = await this.prisma.dokumenHukum.findUnique({
       where: { id: dokumenId },

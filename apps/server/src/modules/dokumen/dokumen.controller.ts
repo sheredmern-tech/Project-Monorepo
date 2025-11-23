@@ -200,8 +200,8 @@ export class DokumenController {
   // ============================================================================
 
   @Post(':id/submit')
-  @Roles(UserRole.advokat, UserRole.paralegal, UserRole.staff)
-  @ApiOperation({ summary: 'Submit document for review (DRAFT -> SUBMITTED)' })
+  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff, UserRole.klien)
+  @ApiOperation({ summary: 'Submit document for review (DRAFT -> SUBMITTED) - NO RBAC' })
   @ApiResponse({ status: 200, description: 'Document submitted for review' })
   submitDocument(
     @Param('id') id: string,
@@ -213,8 +213,8 @@ export class DokumenController {
   }
 
   @Post('workflow/bulk-submit')
-  @Roles(UserRole.advokat, UserRole.paralegal, UserRole.staff)
-  @ApiOperation({ summary: 'Bulk submit documents for review' })
+  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff, UserRole.klien)
+  @ApiOperation({ summary: 'Bulk submit documents for review - NO RBAC' })
   @ApiResponse({ status: 200, description: 'Bulk submission completed' })
   bulkSubmitDocuments(
     @Body() dto: BulkSubmitDokumenDto,
@@ -225,8 +225,8 @@ export class DokumenController {
   }
 
   @Post(':id/review')
-  @Roles(UserRole.admin, UserRole.partner)
-  @ApiOperation({ summary: 'Start reviewing document (SUBMITTED -> IN_REVIEW)' })
+  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff, UserRole.klien)
+  @ApiOperation({ summary: 'Start reviewing document (SUBMITTED -> IN_REVIEW) - NO RBAC' })
   @ApiResponse({ status: 200, description: 'Document review started' })
   reviewDocument(
     @Param('id') id: string,
@@ -238,8 +238,8 @@ export class DokumenController {
   }
 
   @Post(':id/approve')
-  @Roles(UserRole.admin, UserRole.partner)
-  @ApiOperation({ summary: 'Approve document (IN_REVIEW -> APPROVED)' })
+  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff, UserRole.klien)
+  @ApiOperation({ summary: 'Approve document (IN_REVIEW -> APPROVED) - NO RBAC' })
   @ApiResponse({ status: 200, description: 'Document approved' })
   approveDocument(
     @Param('id') id: string,
@@ -251,8 +251,8 @@ export class DokumenController {
   }
 
   @Post('workflow/bulk-approve')
-  @Roles(UserRole.admin, UserRole.partner)
-  @ApiOperation({ summary: 'Bulk approve documents' })
+  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff, UserRole.klien)
+  @ApiOperation({ summary: 'Bulk approve documents - NO RBAC' })
   @ApiResponse({ status: 200, description: 'Bulk approval completed' })
   bulkApproveDocuments(
     @Body() dto: BulkApproveDokumenDto,
@@ -263,8 +263,8 @@ export class DokumenController {
   }
 
   @Post(':id/reject')
-  @Roles(UserRole.admin, UserRole.partner)
-  @ApiOperation({ summary: 'Reject document (IN_REVIEW -> REJECTED)' })
+  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff, UserRole.klien)
+  @ApiOperation({ summary: 'Reject document (IN_REVIEW -> REJECTED) - NO RBAC' })
   @ApiResponse({ status: 200, description: 'Document rejected' })
   rejectDocument(
     @Param('id') id: string,
@@ -276,8 +276,8 @@ export class DokumenController {
   }
 
   @Post('workflow/bulk-reject')
-  @Roles(UserRole.admin, UserRole.partner)
-  @ApiOperation({ summary: 'Bulk reject documents' })
+  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff, UserRole.klien)
+  @ApiOperation({ summary: 'Bulk reject documents - NO RBAC' })
   @ApiResponse({ status: 200, description: 'Bulk rejection completed' })
   bulkRejectDocuments(
     @Body() dto: BulkRejectDokumenDto,
@@ -288,8 +288,8 @@ export class DokumenController {
   }
 
   @Post(':id/archive')
-  @Roles(UserRole.admin, UserRole.partner)
-  @ApiOperation({ summary: 'Archive document (ANY -> ARCHIVED)' })
+  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff, UserRole.klien)
+  @ApiOperation({ summary: 'Archive document (ANY -> ARCHIVED) - NO RBAC' })
   @ApiResponse({ status: 200, description: 'Document archived' })
   archiveDocument(
     @Param('id') id: string,
@@ -301,24 +301,24 @@ export class DokumenController {
   }
 
   @Get(':id/history')
-  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff)
-  @ApiOperation({ summary: 'Get document status change history' })
+  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff, UserRole.klien)
+  @ApiOperation({ summary: 'Get document status change history - NO RBAC' })
   @ApiResponse({ status: 200, description: 'Document history retrieved' })
   getDocumentHistory(@Param('id') id: string) {
     return this.dokumenStatusService.getDocumentHistory(id);
   }
 
   @Get('workflow/queue')
-  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff)
-  @ApiOperation({ summary: 'Get documents by workflow status (review queue)' })
+  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff, UserRole.klien)
+  @ApiOperation({ summary: 'Get documents by workflow status (review queue) - NO RBAC' })
   @ApiResponse({ status: 200, description: 'Documents retrieved' })
   getWorkflowQueue(@Query() query: QueryWorkflowDto) {
     return this.dokumenStatusService.getDocumentsByStatus(query);
   }
 
   @Get('workflow/stats')
-  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff)
-  @ApiOperation({ summary: 'Get workflow statistics' })
+  @Roles(UserRole.admin, UserRole.partner, UserRole.advokat, UserRole.paralegal, UserRole.staff, UserRole.klien)
+  @ApiOperation({ summary: 'Get workflow statistics - NO RBAC' })
   @ApiResponse({ status: 200, description: 'Workflow statistics retrieved' })
   getWorkflowStats(@Query('perkara_id') perkaraId?: string) {
     return this.dokumenStatusService.getWorkflowStats(perkaraId);
