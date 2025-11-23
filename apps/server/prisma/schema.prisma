@@ -1,51 +1,53 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
   binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
 model User {
-  id                  String               @id @default(uuid())
-  email               String               @unique
-  password            String
-  nama_lengkap        String?
-  role                UserRole             @default(advokat)
-  jabatan             String?
-  nomor_kta           String?              @unique
-  nomor_berita_acara  String?
-  spesialisasi        String?
-  avatar_url          String?
-  telepon             String?
-  alamat              String?
-  is_active           Boolean              @default(true)
-  tanggal_bergabung   DateTime             @default(now())
-  created_at          DateTime             @default(now())
-  updated_at          DateTime             @updatedAt
+  id                 String   @id @default(uuid())
+  email              String   @unique
+  password           String
+  nama_lengkap       String?
+  role               UserRole @default(advokat)
+  jabatan            String?
+  nomor_kta          String?  @unique
+  nomor_berita_acara String?
+  spesialisasi       String?
+  avatar_url         String?
+  telepon            String?
+  alamat             String?
+  is_active          Boolean  @default(true)
+  tanggal_bergabung  DateTime @default(now())
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
 
   // Google Drive OAuth fields
-  google_drive_access_token   String?
-  google_drive_refresh_token  String?
-  google_drive_token_expires  DateTime?
-  google_drive_connected      Boolean              @default(false)
+  google_drive_access_token  String?
+  google_drive_refresh_token String?
+  google_drive_token_expires DateTime?
+  google_drive_connected     Boolean   @default(false)
 
   // Relations
-  akses_portal_klien  AksesPortalKlien[]
-  catatan_perkara     CatatanPerkara[]
-  dokumen_diunggah    DokumenHukum[]       @relation("DokumenDiunggah")
-  folder_dibuat       FolderDokumen[]      @relation("FolderDibuat")
-  sidang_dibuat       JadwalSidang[]
-  klien_dibuat        Klien[]              @relation("KlienDibuat")
-  log_aktivitas       LogAktivitas[]
-  pemeriksaan_konflik PemeriksaanKonflik[]
-  perkara_dibuat      Perkara[]            @relation("PerkaraDibuat")
-  tim_perkara         TimPerkara[]
-  tugas_dibuat        Tugas[]              @relation("TugasDibuat")
-  tugas_ditugaskan    Tugas[]              @relation("TugasDitugaskan")
+  akses_portal_klien     AksesPortalKlien[]
+  catatan_perkara        CatatanPerkara[]
+  dokumen_diunggah       DokumenHukum[]       @relation("DokumenDiunggah")
+  folder_dibuat          FolderDokumen[]      @relation("FolderDibuat")
+  sidang_dibuat          JadwalSidang[]
+  klien_dibuat           Klien[]              @relation("KlienDibuat")
+  log_aktivitas          LogAktivitas[]
+  pemeriksaan_konflik    PemeriksaanKonflik[]
+  perkara_dibuat         Perkara[]            @relation("PerkaraDibuat")
+  tim_perkara            TimPerkara[]
+  tugas_dibuat           Tugas[]              @relation("TugasDibuat")
+  tugas_ditugaskan       Tugas[]              @relation("TugasDitugaskan")
+  inbox_entries_created  InboxEntry[]         @relation("InboxSource")
+  inbox_entries_reviewed InboxEntry[]         @relation("InboxReviewer")
 
   @@map("users")
 }
@@ -122,6 +124,7 @@ model Perkara {
   klien                     Klien?               @relation(fields: [klien_id], references: [id])
   tim_perkara               TimPerkara[]
   tugas                     Tugas[]
+  inbox_entries             InboxEntry[]
 
   @@map("perkara")
 }
@@ -176,14 +179,14 @@ model Tugas {
 model DokumenHukum {
   id                String          @id @default(uuid())
   perkara_id        String
-  folder_id         String?         // ✅ Virtual folder organization
+  folder_id         String? // ✅ Virtual folder organization
   nama_dokumen      String
   kategori          KategoriDokumen
   nomor_bukti       String?
-  file_path         String?         // ✅ Made nullable - legacy local files
-  google_drive_id   String?         // ✅ Google Drive file ID
-  google_drive_link String?         // ✅ Google Drive shareable link
-  embed_link        String?         // ✅ Google Drive embed preview link
+  file_path         String? // ✅ Made nullable - legacy local files
+  google_drive_id   String? // ✅ Google Drive file ID
+  google_drive_link String? // ✅ Google Drive shareable link
+  embed_link        String? // ✅ Google Drive embed preview link
   ukuran_file       Int?
   tipe_file         String?
   versi             Int             @default(1)
@@ -194,6 +197,7 @@ model DokumenHukum {
   pengunggah        User?           @relation("DokumenDiunggah", fields: [diunggah_oleh], references: [id])
   perkara           Perkara         @relation(fields: [perkara_id], references: [id], onDelete: Cascade)
   folder            FolderDokumen?  @relation(fields: [folder_id], references: [id], onDelete: SetNull)
+  inbox_entries     InboxEntry[]
 
   @@map("dokumen_hukum")
 }
@@ -273,28 +277,81 @@ model AksesPortalKlien {
 // MODEL: FOLDER DOKUMEN (Virtual Folder for Document Organization)
 // ============================================================================
 model FolderDokumen {
-  id             String           @id @default(uuid())
-  perkara_id     String
-  nama_folder    String
-  parent_id      String?          // For nested folders (subfolder support)
-  warna          String?          // Optional color for visual organization
-  icon           String?          // Optional icon name
-  urutan         Int              @default(0) // Custom sort order
-  dibuat_oleh    String?
-  created_at     DateTime         @default(now())
-  updated_at     DateTime         @updatedAt
+  id          String   @id @default(uuid())
+  perkara_id  String
+  nama_folder String
+  parent_id   String? // For nested folders (subfolder support)
+  warna       String? // Optional color for visual organization
+  icon        String? // Optional icon name
+  urutan      Int      @default(0) // Custom sort order
+  dibuat_oleh String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
 
   // Relations
-  perkara        Perkara          @relation(fields: [perkara_id], references: [id], onDelete: Cascade)
-  pembuat        User?            @relation("FolderDibuat", fields: [dibuat_oleh], references: [id])
-  parent         FolderDokumen?   @relation("NestedFolder", fields: [parent_id], references: [id], onDelete: Cascade)
-  children       FolderDokumen[]  @relation("NestedFolder")
-  dokumen        DokumenHukum[]
+  perkara  Perkara         @relation(fields: [perkara_id], references: [id], onDelete: Cascade)
+  pembuat  User?           @relation("FolderDibuat", fields: [dibuat_oleh], references: [id])
+  parent   FolderDokumen?  @relation("NestedFolder", fields: [parent_id], references: [id], onDelete: Cascade)
+  children FolderDokumen[] @relation("NestedFolder")
+  dokumen  DokumenHukum[]
 
   // Indexes
   @@index([perkara_id])
   @@index([parent_id])
   @@map("folder_dokumen")
+}
+
+// ============================================================================
+// MODEL: INBOX ENTRY (Action Items for Internal Team)
+// ============================================================================
+model InboxEntry {
+  id String @id @default(uuid())
+
+  // Type & Source
+  type           InboxEntryType @default(CLIENT_UPLOAD)
+  source_user_id String
+  perkara_id     String
+
+  // Related Entity
+  dokumen_id String?
+
+  // Content
+  subject  String
+  message  String?
+  metadata Json?
+
+  // Status & Tracking
+  status   InboxStatus   @default(PENDING)
+  priority InboxPriority @default(NORMAL)
+  is_read  Boolean       @default(false)
+
+  // Review & Action
+  reviewed_by String?
+  reviewed_at DateTime?
+  action      InboxAction?
+  action_note String?
+
+  // Timestamps
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  archived_at DateTime?
+
+  // Relations
+  source_user User          @relation("InboxSource", fields: [source_user_id], references: [id], onDelete: Cascade)
+  reviewer    User?         @relation("InboxReviewer", fields: [reviewed_by], references: [id], onDelete: SetNull)
+  dokumen     DokumenHukum? @relation(fields: [dokumen_id], references: [id], onDelete: Cascade)
+  perkara     Perkara       @relation(fields: [perkara_id], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([source_user_id])
+  @@index([reviewed_by])
+  @@index([perkara_id])
+  @@index([dokumen_id])
+  @@index([status])
+  @@index([is_read])
+  @@index([created_at])
+  @@index([type])
+  @@map("inbox_entries")
 }
 
 enum UserRole {
@@ -372,4 +429,31 @@ enum JenisSidang {
   sidang_pk
   eksekusi
   lainnya
+}
+
+enum InboxEntryType {
+  CLIENT_UPLOAD
+  CLIENT_MESSAGE
+  SYSTEM_NOTIFICATION
+}
+
+enum InboxStatus {
+  PENDING
+  IN_REVIEW
+  COMPLETED
+  ARCHIVED
+}
+
+enum InboxAction {
+  APPROVED
+  REJECTED
+  ARCHIVED
+  FORWARDED
+}
+
+enum InboxPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
 }

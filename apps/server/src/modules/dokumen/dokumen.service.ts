@@ -21,6 +21,7 @@ import {
   CreateLogAktivitasData,
 } from '../../common/interfaces';
 import { GoogleDriveService } from '../google-drive/google-drive.service';
+import { InboxService } from '../inbox/inbox.service';
 
 @Injectable()
 export class DokumenService {
@@ -30,6 +31,7 @@ export class DokumenService {
     private prisma: PrismaService,
     private googleDriveService: GoogleDriveService,
     private perkaraService: PerkaraService, // ✅ Inject for cache invalidation
+    private inboxService: InboxService, // ✅ Inject for inbox entry creation
   ) {}
 
   async create(
@@ -168,6 +170,25 @@ export class DokumenService {
     // ✅ FIX: Invalidate perkara cache
     await this.perkaraService.invalidatePerkaraCache(dto.perkara_id);
 
+    // 📥 INBOX: Create inbox entry if uploaded by CLIENT
+    if (userRole === UserRole.klien) {
+      try {
+        await this.inboxService.createEntry({
+          userId,
+          perkaraId: dto.perkara_id,
+          dokumenId: dokumen.id,
+          namaFile: dokumen.nama_dokumen,
+          fileSize: file.size,
+          kategori: dokumen.kategori,
+          catatan: dto.catatan,
+        });
+        this.logger.log(`📥 Inbox entry created for client upload: ${dokumen.nama_dokumen}`);
+      } catch (error) {
+        // Log error but don't fail the upload
+        this.logger.error('Failed to create inbox entry', error);
+      }
+    }
+
     return dokumen;
   }
 
@@ -268,6 +289,28 @@ export class DokumenService {
             },
           },
         });
+
+        // 📥 INBOX: Create inbox entry if uploaded by CLIENT
+        if (userRole === UserRole.klien) {
+          try {
+            await this.inboxService.createEntry({
+              userId,
+              perkaraId: dto.perkara_id,
+              dokumenId: dokumen.id,
+              namaFile: dokumen.nama_dokumen,
+              fileSize: file.size,
+              kategori: dokumen.kategori,
+              catatan: dto.catatan,
+              metadata: {
+                bulk_upload: true,
+                bulk_index: i + 1,
+                total_files: files.length,
+              },
+            });
+          } catch (error) {
+            this.logger.error(`Failed to create inbox entry for ${file.originalname}`, error);
+          }
+        }
 
         this.logger.log(`✅ File ${i + 1}/${files.length} uploaded successfully`);
       } catch (error) {

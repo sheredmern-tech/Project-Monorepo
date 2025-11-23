@@ -71,6 +71,7 @@ import { KonflikModule } from './modules/konflik/konflik.module';
 import { LogAktivitasModule } from './modules/log-aktivitas/log-aktivitas.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ExternalDataModule } from './modules/external-data/external-data.module';
+import { InboxModule } from './modules/inbox/inbox.module';
 
 @Module({
   imports: [
@@ -121,6 +122,7 @@ import { ExternalDataModule } from './modules/external-data/external-data.module
     LogAktivitasModule,
     DashboardModule,
     ExternalDataModule,
+    InboxModule, // ✅ INBOX: Action items for client uploads
   ],
 
   controllers: [AppController],
